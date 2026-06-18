@@ -1,0 +1,688 @@
+    # Spring AOP Notes
+
+    ## What is AOP?
+
+    AOP stands for **Aspect-Oriented Programming**.
+
+    It is a programming paradigm used to separate **cross-cutting concerns** from business logic.
+
+    A cross-cutting concern is functionality that is needed in many places across an application, such as:
+
+    * Logging
+    * Security
+    * Auditing
+    * Performance Monitoring
+    * Exception Tracking
+    * Transaction Management
+
+    Without AOP:
+
+    ```java
+    public String registerUser(String name) {
+
+        System.out.println("Method Started");
+
+        String result = "User Registered : " + name;
+
+        System.out.println("Method Finished");
+
+        return result;
+    }
+    ```
+
+    If we have 100 methods, we would need to write logging code 100 times.
+
+    With AOP:
+
+    ```java
+    @Before(...)
+    public void logBefore() {
+        System.out.println("Method Started");
+    }
+    ```
+
+    The logging logic is written once and automatically applied wherever needed.
+
+    ---
+
+    # Why Use AOP?
+
+    Benefits:
+
+    1. Separates Business Logic from Technical Logic
+    2. Reduces Duplicate Code
+    3. Improves Maintainability
+    4. Makes Code Cleaner
+    5. Centralizes Logging, Security, Auditing, etc.
+
+    ---
+
+    # Important Terminology
+
+    ## 1. Aspect
+
+    An Aspect contains cross-cutting logic.
+
+    Example:
+
+    ```java
+    @Aspect
+    @Component
+    public class LoggingAspect {
+    }
+    ```
+
+    Examples of Aspects:
+
+    * Logging Aspect
+    * Security Aspect
+    * Audit Aspect
+    * Performance Monitoring Aspect
+
+    Think:
+
+    ```text
+    Aspect = Special Class Containing AOP Logic
+    ```
+
+    ---
+
+    ## 2. Target Object
+
+    The class whose methods are intercepted.
+
+    Example:
+
+    ```java
+    @Service
+    public class UserService {
+
+        public String registerUser(String name) {
+            return "User Registered";
+        }
+    }
+    ```
+
+    Here:
+
+    ```text
+    UserService = Target Object
+    ```
+
+    because Spring intercepts its methods.
+
+    ---
+
+    ## 3. Advice
+
+    Advice is the action executed by an Aspect.
+
+    Example:
+
+    ```java
+    @Before(...)
+    public void logBefore() {
+    }
+    ```
+
+    This method is called an Advice.
+
+    Think:
+
+    ```text
+    Aspect = Class
+    Advice = Method inside Aspect
+    ```
+
+    ---
+
+    ## 4. JoinPoint
+
+    A JoinPoint provides information about the intercepted method.
+
+    Spring gives a JoinPoint object to the Aspect.
+
+    Example:
+
+    ```java
+    @Before(...)
+    public void beforeAdvice(JoinPoint joinPoint)
+    ```
+
+    Using JoinPoint we can access:
+
+    ### Method Name
+
+    ```java
+    joinPoint.getSignature().getName();
+    ```
+
+    Example Output:
+
+    ```text
+    registerUser
+    ```
+
+    ---
+
+    ### Method Arguments
+
+    ```java
+    joinPoint.getArgs();
+    ```
+
+    Example:
+
+    ```java
+    registerUser("John");
+    ```
+
+    Output:
+
+    ```text
+    John
+    ```
+
+    ---
+
+    ### Target Class
+
+    ```java
+    joinPoint.getTarget();
+    ```
+
+    Output:
+
+    ```text
+    UserService Object
+    ```
+
+    ---
+
+    ### Class Name
+
+    ```java
+    joinPoint.getTarget()
+             .getClass()
+             .getSimpleName();
+    ```
+
+    Output:
+
+    ```text
+    UserService
+    ```
+
+    ---
+
+    ### Easy Definition
+
+    ```text
+    JoinPoint = Information About The Method Being Intercepted
+    ```
+
+    ---
+
+    ## 5. Pointcut
+
+    A Pointcut defines:
+
+    ```text
+    Which Methods Should Be Intercepted
+    ```
+
+    Example:
+
+    ```java
+    execution(* com.example.springaop.service.UserService.*(..))
+    ```
+
+    Meaning:
+
+    ```text
+    execution(...) -> Method Execution
+
+    * -> Any Return Type
+
+    UserService -> Inside UserService Class
+
+    * -> Any Method Name
+
+    (..) -> Any Number Of Arguments
+    ```
+
+    Matches:
+
+    ```java
+    saveUser()
+
+    deleteUser()
+
+    registerUser()
+    ```
+
+    ---
+
+    ### Reusable Pointcut
+
+    Instead of repeating:
+
+    ```java
+    execution(* com.example.springaop.service.UserService.*(..))
+    ```
+
+    everywhere:
+
+    ```java
+    @Pointcut(
+        "execution(* com.example.springaop.service.UserService.*(..))"
+    )
+    public void userServiceMethods() {
+    }
+    ```
+
+    Then:
+
+    ```java
+    @Before("userServiceMethods()")
+    ```
+
+    ```java
+    @After("userServiceMethods()")
+    ```
+
+    ```java
+    @Around("userServiceMethods()")
+    ```
+
+    ---
+
+    ## 6. Proxy
+
+    Spring AOP works using Proxies.
+
+    Spring creates a wrapper around the target object.
+
+    Real Flow:
+
+    ```text
+    Client
+      |
+      v
+
+    Spring Proxy
+      |
+      v
+
+    UserService
+    ```
+
+    The proxy intercepts method calls and executes Aspect methods.
+
+    ---
+
+    # AOP Annotations
+
+    ---
+
+    ## @Aspect
+
+    Marks a class as an Aspect.
+
+    Example:
+
+    ```java
+    @Aspect
+    @Component
+    public class LoggingAspect {
+    }
+    ```
+
+    Without @Aspect:
+
+    ```text
+    Spring will not treat the class as an Aspect.
+    ```
+
+    ---
+
+    ## @Before
+
+    Runs before the business method.
+
+    Example:
+
+    ```java
+    @Before("execution(* com.example.springaop.service.UserService.*(..))")
+    public void beforeAdvice() {
+    }
+    ```
+
+    Execution Order:
+
+    ```text
+    Before Advice
+
+    Business Method
+    ```
+
+    ---
+
+    ## @AfterReturning
+
+    Runs only when the method executes successfully.
+
+    Example:
+
+    ```java
+    @AfterReturning(
+        pointcut = "...",
+        returning = "result"
+    )
+    ```
+
+    Execution Order:
+
+    ```text
+    Business Method
+
+    Returns Result
+
+    AfterReturning Advice
+    ```
+
+    If exception occurs:
+
+    ```text
+    Will Not Execute
+    ```
+
+    ---
+
+    ## @AfterThrowing
+
+    Runs only when an exception occurs.
+
+    Example:
+
+    ```java
+    @AfterThrowing(
+        pointcut = "...",
+        throwing = "exception"
+    )
+    ```
+
+    Execution Order:
+
+    ```text
+    Business Method
+
+    Exception Occurs
+
+    AfterThrowing Advice
+    ```
+
+    ---
+
+    ## @After
+
+    Runs after method completion.
+
+    Similar to:
+
+    ```java
+    finally
+    ```
+
+    block.
+
+    Executes whether:
+
+    ```text
+    Success
+    OR
+    Failure
+    ```
+
+    Example:
+
+    ```java
+    @After(...)
+    public void afterAdvice() {
+    }
+    ```
+
+    ---
+
+    ## @Around
+
+    Most Powerful Advice.
+
+    Can:
+
+    1. Run Before Method
+    2. Run After Method
+    3. Modify Arguments
+    4. Modify Return Value
+    5. Stop Method Execution
+
+    Example:
+
+    ```java
+    @Around(...)
+    public Object aroundAdvice(
+            ProceedingJoinPoint joinPoint
+    )
+    ```
+
+    ---
+
+    # ProceedingJoinPoint
+
+    ProceedingJoinPoint is a special version of JoinPoint.
+
+    Think:
+
+    ```text
+    ProceedingJoinPoint
+    =
+    JoinPoint
+    +
+    proceed()
+    ```
+
+    Extra Capability:
+
+    ```java
+    joinPoint.proceed();
+    ```
+
+    ---
+
+    ## What does proceed() do?
+
+    Example:
+
+    ```java
+    Object result = joinPoint.proceed();
+    ```
+
+    Meaning:
+
+    ```text
+    Execute Actual Business Method Now
+    ```
+
+    Without:
+
+    ```java
+    joinPoint.proceed();
+    ```
+
+    the business method never executes.
+
+    ---
+
+    ### Example
+
+    Business Method:
+
+    ```java
+    public String registerUser(String name) {
+        return "User Registered : " + name;
+    }
+    ```
+
+    Inside Around Advice:
+
+    ```java
+    Object result = joinPoint.proceed();
+    ```
+
+    Result:
+
+    ```text
+    User Registered : John
+    ```
+
+    stored inside:
+
+    ```java
+    result
+    ```
+
+    ---
+
+    # Program Flow
+
+    User calls:
+
+    ```text
+    http://localhost:8080/register
+    ```
+
+    Controller:
+
+    ```java
+    userService.registerUser("John");
+    ```
+
+    Spring intercepts call.
+
+    Execution Flow:
+
+    ```text
+    @Around (Before)
+
+    @Before
+
+    Business Method
+
+    @AfterReturning
+
+    @After
+
+    @Around (After)
+    ```
+
+    ---
+
+    # Successful Execution Flow
+
+    ```text
+    AOP AROUND - Before Method
+
+    AOP BEFORE
+
+    Inside registerUser()
+
+    AOP AFTER RETURNING
+
+    AOP AFTER
+
+    AOP AROUND - After Method
+    ```
+
+    ---
+
+    # Exception Flow
+
+    If:
+
+    ```java
+    throw new RuntimeException("Something went wrong");
+    ```
+
+    Execution:
+
+    ```text
+    AOP AROUND - Before Method
+
+    AOP BEFORE
+
+    Inside registerUser()
+
+    AOP AFTER THROWING
+
+    AOP AFTER
+    ```
+
+    Notice:
+
+    ```text
+    @AfterReturning does NOT execute
+    ```
+
+    because the method failed.
+
+    ---
+
+    # Interview Definitions
+
+    Aspect
+
+    ```text
+    Class containing cross-cutting logic.
+    ```
+
+    Advice
+
+    ```text
+    Method executed by an Aspect.
+    ```
+
+    JoinPoint
+
+    ```text
+    Provides information about the intercepted method.
+    ```
+
+    Pointcut
+
+    ```text
+    Defines which methods should be intercepted.
+    ```
+
+    ProceedingJoinPoint
+
+    ```text
+    JoinPoint + Ability To Execute Target Method Using proceed().
+    ```
+
+    Target Object
+
+    ```text
+    Business Class Being Intercepted.
+    ```
+
+    Proxy
+
+    ```text
+    Spring-generated wrapper that intercepts method calls.
+    ```
+
+    AOP
+
+    ```text
+    Separates cross-cutting concerns from business logic.
+    ```

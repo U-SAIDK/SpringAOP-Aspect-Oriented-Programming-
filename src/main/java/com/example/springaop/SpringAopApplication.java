@@ -6,8 +6,17 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class SpringAopApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(SpringAopApplication.class, args);
-	}
-
+    public static void main(String[] args) {
+        SpringApplication.run(SpringAopApplication.class, args);
+    }
 }
+
+//        | Annotation        | Purpose                                     |
+//        | ----------------- | ------------------------------------------- |
+//        | `@Aspect`         | Marks class as an Aspect                    |
+//        | `@Before`         | Runs before method                          |
+//        | `@After`          | Runs after method (finally block style)     |
+//        | `@AfterReturning` | Runs after successful execution             |
+//        | `@AfterThrowing`  | Runs after exception                        |
+//        | `@Around`         | Runs before and after method; most powerful |
+//        | `@Pointcut`       | Reusable pointcut expression                |
