@@ -89,9 +89,8 @@ public class LoggingAspect {
     4. Modify return value
     5. Prevent method execution completely
 
- ProceedingJoinPoint -> Only used only in  @Around &  is a special version of JoinPoint.
- It contains everything that JoinPoint + proceed() method.
-
+  ProceedingJoinPoint -> Only used only in  @Around &  is a special version of JoinPoint.
+   ProceedingJoinPoint ->  JoinPoint + proceed()
  */
     @Around("execution(* com.example.springaop.service.UserService.*(..))")
     public Object aroundAdvice(ProceedingJoinPoint joinPoint) throws Throwable {
@@ -100,7 +99,7 @@ public class LoggingAspect {
         System.out.println("AOP AROUND - Before Method");
 
 
-        Object result = joinPoint.proceed(); // Executes Real(Actual) business method using proceed().
+        Object result = joinPoint.proceed(); // Executes Real(Actual) business method using joinPoint.proceed()
 
         long endTime = System.currentTimeMillis(); // Record End time
 
